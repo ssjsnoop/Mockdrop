@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MockDrop – See Your Design On Everything</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&family=Syne:wght@800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0f0f0f;
+      --paper: #f7f5f0;
+      --accent: #e84545;
+      --mid: #6b6b6b;
+      --card: #ffffff;
+      --border: #e0ddd8;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.25rem 2rem;
+      border-bottom: 2px solid var(--ink);
+      background: var(--paper);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: -0.03em;
+    }
+    .logo span { color: var(--accent); }
+    header p {
+      font-size: 0.8rem;
+      color: var(--mid);
+      text-align: right;
+      max-width: 240px;
+      line-height: 1.4;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      text-align: center;
+      padding: 4rem 2rem 2rem;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 6vw, 4.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+      max-width: 700px;
+      margin: 0 auto 1rem;
+    }
+    .hero h1 em {
+      color: var(--accent);
+      font-style: normal;
+    }
+    .hero p {
+      color: var(--mid);
+      font-size: 1.05rem;
+      max-width: 420px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+    }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone {
+      border: 2.5px dashed var(--ink);
+      border-radius: 14px;
+      padding: 2.5rem 2rem;
+      max-width: 480px;
+      margin: 0 auto 1rem;
+      cursor: pointer;
+      background: var(--card);
+      transition: background 0.2s, border-color 0.2s;
+      position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      background: #fff8f8;
+      border-color: var(--accent);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 2.8rem; margin-bottom: 0.6rem; }
+    .upload-zone strong { display: block; font-size: 1.05rem; margin-bottom: 0.25rem; }
+    .upload-zone small { color: var(--mid); font-size: 0.82rem; }
+
+    .upload-btn {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.7rem 1.8rem;
+      background: var(--ink);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .upload-btn:hover { background: var(--accent); }
+
+    /* ── MOCKUP SECTION ── */
+    .mockups-section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+    .mockups-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.4rem;
+    }
+    .mockups-section .sub {
+      color: var(--mid);
+      font-size: 0.88rem;
+      margin-bottom: 2rem;
+    }
+
+    .mockup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .mockup-card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .mockup-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+
+    .mockup-label {
+      padding: 0.9rem 1.2rem 0.5rem;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--mid);
+    }
+
+    .mockup-canvas-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.2rem 1.5rem 1.5rem;
+      background: #fafafa;
+      min-height: 280px;
+    }
+
+    /* SVG mockup containers */
+    .tshirt-wrap, .poster-wrap, .mug-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .mockup-svg-container {
+      position: relative;
+      width: 240px;
+    }
+    .mockup-svg-container svg { width: 100%; height: auto; display: block; }
+
+    /* The overlay canvas for user image */
+    .design-overlay {
+      position: absolute;
+      object-fit: contain;
+    }
+
+    /* T-SHIRT overlay area */
+    .tshirt-design {
+      top: 22%;
+      left: 26%;
+      width: 48%;
+      height: 35%;
+      border-radius: 4px;
+    }
+    /* POSTER overlay area */
+    .poster-design {
+      top: 11%;
+      left: 11%;
+      width: 78%;
+      height: 72%;
+    }
+    /* MUG overlay area */
+    .mug-design {
+      top: 22%;
+      left: 25%;
+      width: 52%;
+      height: 44%;
+      border-radius: 3px;
+    }
+
+    .placeholder-text {
+      text-align: center;
+      color: #ccc;
+      font-size: 0.85rem;
+      padding: 3rem 1rem;
+      line-height: 1.6;
+    }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: var(--ink);
+      color: #fff;
+      text-align: center;
+      padding: 4rem 2rem;
+    }
+    .cta-banner h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+    .cta-banner h2 span { color: var(--accent); }
+    .cta-banner p {
+      color: #aaa;
+      max-width: 420px;
+      margin: 0 auto 2rem;
+      line-height: 1.6;
+      font-size: 1rem;
+    }
+    .cta-btn {
+      display: inline-block;
+      padding: 0.9rem 2.2rem;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1rem;
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .cta-btn:hover { opacity: 0.85; }
+    .cta-note {
+      margin-top: 1.2rem;
+      font-size: 0.8rem;
+      color: #666;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      font-size: 0.78rem;
+      color: var(--mid);
+      border-top: 1px solid var(--border);
+    }
+
+    /* hidden until image uploaded */
+    .hidden { display: none; }
+
+    @media (max-width: 600px) {
+      header { padding: 1rem; }
+      header p { display: none; }
+      .hero { padding: 2.5rem 1rem 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Mock<span>Drop</span></div>
+  <p>Upload any image. See it on a shirt, poster, or mug — instantly.</p>
+</header>
+
+<!-- HERO / UPLOAD -->
+<section class="hero">
+  <h1>See your design on <em>everything</em>.</h1>
+  <p>Drop in any image and instantly preview it on real products. No account needed.</p>
+
+  <div class="upload-zone" id="uploadZone">
+    <input type="file" id="fileInput" accept="image/*" />
+    <div class="upload-icon">🖼️</div>
+    <strong>Drop your image here</strong>
+    <small>PNG, JPG, or SVG — any size</small>
+    <br />
+    <button class="upload-btn" type="button">Choose Image</button>
+  </div>
+</section>
+
+<!-- MOCKUPS -->
+<section class="mockups-section" id="mockupsSection">
+  <h2>Your design on products</h2>
+  <p class="sub" id="mockupSub">Upload an image above to see your mockups</p>
+
+  <div class="mockup-grid">
+
+    <!-- T-SHIRT -->
+    <div class="mockup-card">
+      <div class="mockup-label">👕 T-Shirt</div>
+      <div class="mockup-canvas-wrap">
+        <div class="tshirt-wrap">
+          <div class="mockup-svg-container" id="tshirtContainer">
+            <!-- T-shirt SVG -->
+            <svg viewBox="0 0 240 260" xmlns="http://www.w3.org/2000/svg">
+              <!-- shirt body -->
+              <path d="M60,20 L20,60 L50,75 L45,240 L195,240 L190,75 L220,60 L180,20 Q150,35 120,35 Q90,35 60,20 Z"
+                    fill="#d1d5db" stroke="#9ca3af" stroke-width="1.5"/>
+              <!-- collar -->
+              <path d="M90,20 Q120,48 150,20" fill="none" stroke="#9ca3af" stroke-width="1.5"/>
+              <!-- left sleeve seam -->
+              <line x1="50" y1="75" x2="45" y2="115" stroke="#9ca3af" stroke-width="1" stroke-dasharray="3,3"/>
+              <!-- right sleeve seam -->
+              <line x1="190" y1="75" x2="195" y2="115" stroke="#9ca3af" stroke-width="1" stroke-dasharray="3,3"/>
+            </svg>
+            <img class="design-overlay tshirt-design hidden" id="tshirtDesign" alt="your design" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POSTER -->
+    <div class="mockup-card">
+      <div class="mockup-label">🖼️ Poster</div>
+      <div class="mockup-canvas-wrap">
+        <div class="poster-wrap">
+          <div class="mockup-svg-container" id="posterContainer">
+            <svg viewBox="0 0 240 310" xmlns="http://www.w3.org/2000/svg">
+              <!-- poster frame shadow -->
+              <rect x="18" y="18" width="210" height="285" rx="4" fill="#c9c2b4"/>
+              <!-- poster frame -->
+              <rect x="12" y="12" width="210" height="285" rx="4" fill="#2d2d2d"/>
+              <!-- poster white area -->
+              <rect x="22" y="22" width="190" height="265" rx="2" fill="#ffffff"/>
+              <!-- little nail on top -->
+              <circle cx="117" cy="10" r="4" fill="#555"/>
+              <line x1="117" y1="14" x2="117" y2="12" stroke="#333" stroke-width="1.5"/>
+            </svg>
+            <img class="design-overlay poster-design hidden" id="posterDesign" alt="your design" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MUG -->
+    <div class="mockup-card">
+      <div class="mockup-label">☕ Coffee Mug</div>
+      <div class="mockup-canvas-wrap">
+        <div class="mug-wrap">
+          <div class="mockup-svg-container" id="mugContainer">
+            <svg viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
+              <!-- mug shadow -->
+              <ellipse cx="108" cy="222" rx="75" ry="8" fill="#e0ddd8"/>
+              <!-- mug body -->
+              <path d="M40,55 L48,210 Q48,220 60,220 L155,220 Q167,220 167,210 L175,55 Z"
+                    fill="#f0ede8" stroke="#c9c2b4" stroke-width="1.5"/>
+              <!-- mug top ellipse -->
+              <ellipse cx="107" cy="55" rx="67" ry="14" fill="#e8e4de" stroke="#c9c2b4" stroke-width="1.5"/>
+              <!-- coffee inside -->
+              <ellipse cx="107" cy="55" rx="57" ry="10" fill="#6b3a2a"/>
+              <!-- handle -->
+              <path d="M167,90 Q210,90 210,130 Q210,170 167,170"
+                    fill="none" stroke="#c9c2b4" stroke-width="12" stroke-linecap="round"/>
+              <path d="M167,90 Q200,90 200,130 Q200,170 167,170"
+                    fill="none" stroke="#e8e4de" stroke-width="6" stroke-linecap="round"/>
+              <!-- subtle highlight -->
+              <path d="M52,80 Q58,70 65,80" stroke="#fff" stroke-width="2" fill="none" opacity="0.5"/>
+            </svg>
+            <img class="design-overlay mug-design hidden" id="mugDesign" alt="your design" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-banner">
+  <h2>Love what you see? <span>Let's make it real.</span></h2>
+  <p>I create custom print-on-demand products — t-shirts, posters, mugs, and more. No minimum order, ships to your door.</p>
+  <a href="https://www.etsy.com" class="cta-btn" id="ctaBtn" target="_blank">Shop Custom Products →</a>
+  <p class="cta-note">Or send me a message — I can work with your exact design.</p>
+</section>
+
+<footer>
+  MockDrop · Free image mockup tool · Made with ❤️
+</footer>
+
+<script>
+  const fileInput = document.getElementById('fileInput');
+  const uploadZone = document.getElementById('uploadZone');
+  const tshirtDesign = document.getElementById('tshirtDesign');
+  const posterDesign = document.getElementById('posterDesign');
+  const mugDesign = document.getElementById('mugDesign');
+  const mockupSub = document.getElementById('mockupSub');
+
+  function applyDesign(dataUrl) {
+    [tshirtDesign, posterDesign, mugDesign].forEach(img => {
+      img.src = dataUrl;
+      img.classList.remove('hidden');
+    });
+    mockupSub.textContent = 'Showing your design on 3 products — scroll down to see the full-size view.';
+    document.getElementById('mockupsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => applyDesign(ev.target.result);
+    reader.readAsDataURL(file);
+  });
+
+  // drag-and-drop
+  uploadZone.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    uploadZone.classList.add('drag-over');
+  });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+  uploadZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = (ev) => applyDesign(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+  });
+</script>
+</body>
+</html>
